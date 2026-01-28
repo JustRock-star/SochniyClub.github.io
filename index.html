@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sochny.club - Дизайн & Мебель</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Sochny.club</h1>
+                <p class="tagline">Премиум дизайн и мебель</p>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link active">Галерея</a>
+                <a href="login.html" class="nav-link admin-btn">Админ-панель</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section class="filters">
+                <input type="text" id="searchInput" placeholder="Поиск..." class="search-box">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Всё</button>
+                    <button class="filter-btn" data-filter="мебель">Мебель</button>
+                    <button class="filter-btn" data-filter="дизайн">Дизайн</button>
+                    <button class="filter-btn" data-filter="интерьер">Интерьер</button>
+                    <button class="filter-btn" data-filter="архитектура">Архитектура</button>
+                </div>
+            </section>
+
+            <section class="gallery" id="gallery">
+                <div class="empty-state">
+                    <p>📦 Постов ещё нет. Добавьте первый в админ-панели!</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal" id="postModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="post-detail" id="postDetail"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Sochny.club. Все права защищены.</p>
+            <div class="social-links">
+                <a href="https://www.facebook.com/share/17qRaz9goH/" target="_blank">Facebook</a>
+                <a href="https://www.instagram.com/armgrigor80?igsh=YXBvanNiajc5NWxi" target="_blank">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

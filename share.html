@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="">
+    <meta property="og:title" content="">
+    <meta property="og:description" content="">
+    <title>Sochny.club - Дизайн & Мебель</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>Sochny.club</h1>
+                <p class="tagline">Премиум дизайн и мебель</p>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Галерея</a>
+                <a href="login.html" class="nav-link admin-btn">Админ-панель</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section id="shareContent"></section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Sochny.club. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            const postId = parseInt(params.get('id'));
+
+            if (!postId) {
+                document.getElementById('shareContent').innerHTML = '<div class="empty-state"><p>❌ Пост не найден</p></div>';
+                return;
+            }
+
+            loadSharedPost(postId);
+        });
+
+        // Инициализация постов: загрузить из posts.json, если доступен, иначе из localStorage
+        async function getPosts() {
+            try {
+                const response = await fetch('posts.json');
+                if (response.ok) {
+                    const posts = await response.json();
+                    console.log('✅ Посты загружены из posts.json:', posts.length, 'постов');
+                    return posts;
+                }
+            } catch (error) {
+                console.warn('⚠️ Ошибка при загрузке posts.json:', error);
+            }
+
+            // Fallback: используем localStorage
+            const posts = localStorage.getItem('sochny_posts');
+            return posts ? JSON.parse(posts) : [];
+        }
+
+        async function loadSharedPost(postId) {
+            const posts = await getPosts();
+            const post = posts.find(p => p.id === postId);
+
+            if (!post) {
+                document.getElementById('shareContent').innerHTML = '<div class="empty-state"><p>❌ Пост не найден</p></div>';
+                return;
+            }
+
+            // Обновление OG метатегов для Facebook
+            updateMetaTags(post);
+
+            // Отображение поста
+            const content = document.getElementById('shareContent');
+            const priceHtml = post.price ? `<div class="post-detail-price">${post.price}</div>` : '';
+            const dateStr = new Date(post.date).toLocaleDateString('ru-RU', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            content.innerHTML = `
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <img src="${post.photo}" alt="${post.title}" class="post-detail-image" style="width: 100%; border-radius: 8px; margin-bottom: 20px;">
+                    <h1 class="post-detail-title">${post.title}</h1>
+                    <div class="post-detail-meta">
+                        <span class="post-detail-category">${post.category}</span>
+                        <span class="post-detail-date">${dateStr}</span>
+                        ${priceHtml}
+                    </div>
+                    <div class="post-detail-description" style="margin: 20px 0;">${post.description}</div>
+                    <a href="index.html" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background-color: #e17055; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">← Вернуться в галерею</a>
+                </div>
+            `;
+        }
+
+        function updateMetaTags(post) {
+            // Обновляем og:title
+            let ogTitle = document.querySelector('meta[property="og:title"]');
+            if (!ogTitle) {
+                ogTitle = document.createElement('meta');
+                ogTitle.setAttribute('property', 'og:title');
+                document.head.appendChild(ogTitle);
+            }
+            ogTitle.setAttribute('content', post.title);
+
+            // Обновляем og:description
+            let ogDesc = document.querySelector('meta[property="og:description"]');
+            if (!ogDesc) {
+                ogDesc = document.createElement('meta');
+                ogDesc.setAttribute('property', 'og:description');
+                document.head.appendChild(ogDesc);
+            }
+            ogDesc.setAttribute('content', post.description.substring(0, 160));
+
+            // Обновляем og:image
+            let ogImage = document.querySelector('meta[property="og:image"]');
+            if (!ogImage) {
+                ogImage = document.createElement('meta');
+                ogImage.setAttribute('property', 'og:image');
+                document.head.appendChild(ogImage);
+            }
+            ogImage.setAttribute('content', post.photo);
+
+            // Обновляем title
+            document.title = post.title + ' - Sochny.club';
+        }
+    </script>
+</body>
+</html>
